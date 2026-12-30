@@ -17,10 +17,11 @@
 
 const VERSION = '{{ build.time }}';
 const PREFIX = '{{ "/" | url | trimSlash }}'; // '' when root-hosted (Vercel)
-const PRECACHE = `precache-${VERSION}`;
+const SCOPE = `qp:${self.registration.scope}:`;
+const PRECACHE = `${SCOPE}precache-${VERSION}`;
 // Versioned with the build so activate can drop the previous runtime cache
 // (visited HTML/media would otherwise accumulate unboundedly in runtime-v1).
-const RUNTIME = `runtime-${VERSION}`;
+const RUNTIME = `${SCOPE}runtime-${VERSION}`;
 
 // Without these the site cannot render offline at all, so a failure here is
 // worth failing the install for (the browser retries on the next navigation).
@@ -76,13 +77,7 @@ self.addEventListener('activate', event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(
-              key =>
-                (key.startsWith('precache-') && key !== PRECACHE) ||
-                (key.startsWith('runtime-') && key !== RUNTIME) ||
-                // Legacy unversioned runtime from earlier builds
-                key === 'runtime-v1'
-            )
+            .filter(key => key.startsWith(SCOPE) && key !== PRECACHE && key !== RUNTIME)
             .map(key => caches.delete(key))
         )
       )
@@ -107,12 +102,12 @@ async function networkFirst(request) {
     if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch {
-    const cached = await caches.match(request);
+    const cached = (await (await caches.open(RUNTIME)).match(request)) || (await (await caches.open(PRECACHE)).match(request));
     if (cached) return cached;
     // Navigations to a never-visited page get the precached offline page
     // instead of a browser error.
     if (request.mode === 'navigate') {
-      const offline = await caches.match(`${PREFIX}/offline.html`);
+      const offline = await (await caches.open(PRECACHE)).match(`${PREFIX}/offline.html`);
       if (offline) return offline;
     }
     throw new Error(`offline and not cached: ${request.url}`);
@@ -120,7 +115,7 @@ async function networkFirst(request) {
 }
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
+  const cached = (await (await caches.open(RUNTIME)).match(request)) || (await (await caches.open(PRECACHE)).match(request));
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) {
@@ -131,7 +126,7 @@ async function cacheFirst(request) {
 }
 
 async function staleWhileRevalidate(event, request) {
-  const cached = await caches.match(request);
+  const cached = (await (await caches.open(RUNTIME)).match(request)) || (await (await caches.open(PRECACHE)).match(request));
   const refresh = fetch(request)
     .then(async response => {
       if (response.ok) {

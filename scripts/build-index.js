@@ -21,10 +21,11 @@ import path from 'path';
 import { glob } from 'glob';
 import * as cheerio from 'cheerio';
 import MiniSearch from 'minisearch';
+import { writeIndex } from '@quadriviumpress/eleventy-tools';
 import { PATH_PREFIX } from '../eleventy.config.js';
 import { printHeader, printDivider, printSuccess, printSummary } from './lib/reporter.js';
 import { runCli } from './lib/cli.js';
-import { getBaseDir, readFile, writeFile } from './lib/files.js';
+import { getBaseDir, readFile } from './lib/files.js';
 
 const DEFAULT_BASE_URL = PATH_PREFIX;
 
@@ -81,6 +82,7 @@ class SearchIndexBuilder {
       ],
     });
 
+    htmlFiles.sort();
     this.stats.filesFound = htmlFiles.length;
     console.log(`Found ${htmlFiles.length} HTML files to index\n`);
 
@@ -103,30 +105,9 @@ class SearchIndexBuilder {
     // Create MiniSearch index
     console.log(`\nIndexing ${this.documents.length} documents...`);
 
-    const miniSearch = new MiniSearch({
-      fields: ['title', 'content'],
-      storeFields: ['title', 'url', 'preview'],
-      searchOptions: {
-        boost: { title: 2 },
-        fuzzy: 0.2,
-        prefix: true,
-      },
-    });
-
-    miniSearch.addAll(this.documents);
-
-    // Serialize the index. title/url/preview are already carried per document
-    // in the index's storedFields (that is what storeFields is for), so no
-    // separate documents table is emitted — it would duplicate ~120 KB and
-    // force the client into a second lookup for data it already has.
-    const indexData = { index: miniSearch.toJSON() };
-    const serialized = JSON.stringify(indexData);
-
-    // Write to file
     const outputPath = path.join(this.baseDir, this.siteDir, this.outputFile);
-    writeFile(outputPath, serialized);
-
-    this.printResults(outputPath, serialized.length);
+    const size = writeIndex(MiniSearch, this.documents, outputPath, false);
+    this.printResults(outputPath, size);
     return this.stats.errors === 0;
   }
 

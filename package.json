@@ -18,8 +18,14 @@
     "verify": "node scripts/verify-build.js",
     "clean": "rm -rf _site",
     "update:vendor": "npm run update:mathjax && npm run update:minisearch",
-    "update:mathjax": "rm -rf assets/js/mathjax && mkdir -p assets/js/mathjax/fonts/mathjax-newcm-font && cp node_modules/mathjax/mml-chtml.js assets/js/mathjax/ && cp -r node_modules/mathjax/input node_modules/mathjax/output node_modules/mathjax/ui node_modules/mathjax/a11y node_modules/mathjax/sre assets/js/mathjax/ && cp node_modules/@mathjax/mathjax-newcm-font/chtml.js assets/js/mathjax/fonts/mathjax-newcm-font/ && cp -r node_modules/@mathjax/mathjax-newcm-font/chtml assets/js/mathjax/fonts/mathjax-newcm-font/",
-    "update:minisearch": "rm -rf assets/js/vendor && mkdir -p assets/js/vendor && cp node_modules/minisearch/dist/es/index.js assets/js/vendor/minisearch.js"
+    "book:release": "npm run book:check",
+    "book:assets": "npm run update:vendor --if-present",
+    "book:build": "npm run book:assets && npm run build",
+    "book:check": "npm run book:build && npm run book:verify",
+    "book:verify": "npm run verify && node scripts/verify-site.mjs",
+    "update:mathjax": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js mml",
+    "update:minisearch": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js minisearch",
+    "book:serve": "npm run book:assets && npm run serve"
   },
   "license": "CC-BY-NC-SA-4.0",
   "devDependencies": {
@@ -31,6 +37,8 @@
     "glob": "^15.0.9",
     "globals": "^17.15.1",
     "mathjax": "^4.1.3",
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.2.0",
+    "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
+    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz"
   }
 }

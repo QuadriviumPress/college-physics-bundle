@@ -1,9 +1,11 @@
+import { addReader } from '@quadriviumpress/eleventy-reader';
 // GitHub Pages serves this project site under /college-physics-bundle/. Vercel serves
 // it at a domain root, so it must build with no path prefix — detected via the VERCEL env
 // var that Vercel sets automatically.
 export const PATH_PREFIX = process.env.VERCEL ? '/' : '/college-physics-bundle/';
 
 export default function (eleventyConfig) {
+  addReader(eleventyConfig, 'cnxml');
   // Input is the repo root (which is primarily CNXML content, not templates), so drive
   // input exclusions explicitly from .eleventyignore rather than .gitignore.
   eleventyConfig.setUseGitIgnore(false);

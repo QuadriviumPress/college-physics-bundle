@@ -60,10 +60,10 @@ Requires Node ≥ 22.
   not precached. Icons are in
   `assets/icons/` (PNGs rasterized from `icon.svg` via a headless-browser
   canvas).
-- Astronomy is a 248 duplicated shared-module pages get `<link rel="canonical">` pointing at
+- 248 duplicated shared-module pages get `<link rel="canonical">` pointing at
   the first occurrence: `lib/book-data.js` sets `canonicalUrl`, and
   `_includes/head.njk` emits it under `site.baseUrl`.
-- `scripts/build-index.js` (postbuild) builds the MiniSearch index over
+- `eleventy-tools/search.js` (postbuild, managed by Bindery) builds the MiniSearch index over
   `_site/` (search runs client-side on the self-hosted copy of MiniSearch in
   `assets/js/vendor/`, populated by `npm run update:minisearch`). The payload
   is `{ index }` only — per-document title/url/preview ride along in the

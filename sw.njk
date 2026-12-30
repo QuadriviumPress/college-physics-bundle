@@ -4,7 +4,7 @@
   eleventyExcludeFromCollections: true,
 }
 ---
-// Service worker — offline support for the University Physics site.
+// Service worker — offline support for the {{ site.title | safe }} site.
 // Emitted by sw.njk so URLs carry the deployment's path prefix and the cache
 // version tracks the build (see _data/build.js).
 //
@@ -12,7 +12,7 @@
 //  - install: precache the app shell (viewer CSS/JS, MathJax core, TOC)
 //  - navigations / HTML (incl. the viewer's SPA page fetches): network-first,
 //    falling back to cache when offline
-//  - media/, cover/, MathJax fonts: cache-first (content-stable files)
+//  - media/, cover/, figures/, MathJax fonts: cache-first (content-stable files)
 //  - everything else same-scope: stale-while-revalidate
 
 const VERSION = '{{ build.time }}';
@@ -34,21 +34,27 @@ const CRITICAL_URLS = [
   `${PREFIX}/assets/js/book-config.js`,
   `${PREFIX}/assets/js/icons.js`,
   `${PREFIX}/assets/js/book-viewer.js`,
+{%- if catalog.family == 'latex' %}
+  `${PREFIX}/assets/js/util.js`,
+{%- endif %}
 ];
 
 // Nice to have offline, but each is individually recoverable: math falls back
-// to unrendered MathML, search to "still loading", and the runtime handlers
+// to unrendered source, search to "still loading", and the runtime handlers
 // cache all of them on first use anyway. Fetched one by one so a single 404 or
 // flaky response cannot reject the whole install and leave the reader with no
 // service worker at all (cache.addAll is atomic).
 const OPTIONAL_URLS = [
   `${PREFIX}/manifest.webmanifest`,
   `${PREFIX}/assets/css/print.css`,
+{%- for src in site.mathScripts %}
+  `${PREFIX}{{ src }}`,
+{%- endfor %}
   `${PREFIX}/assets/js/math-config.js`,
   `${PREFIX}/assets/js/search.js`,
   `${PREFIX}/assets/js/search-ui.js`,
   `${PREFIX}/assets/js/vendor/minisearch.js`,
-  `${PREFIX}/assets/js/mathjax/mml-chtml.js`,
+  `${PREFIX}/assets/js/mathjax/{{ 'tex' if catalog.family == 'latex' else 'mml' }}-chtml.js`,
   `${PREFIX}/assets/js/mathjax/fonts/mathjax-newcm-font/chtml.js`,
 ];
 
@@ -93,6 +99,7 @@ const isHtml = (request, url) =>
 const isImmutable = url =>
   url.pathname.startsWith(`${PREFIX}/media/`) ||
   url.pathname.startsWith(`${PREFIX}/cover/`) ||
+  url.pathname.startsWith(`${PREFIX}/figures/`) ||
   url.pathname.startsWith(`${PREFIX}/assets/js/mathjax/fonts/`);
 
 async function networkFirst(request) {

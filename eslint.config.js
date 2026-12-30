@@ -15,6 +15,8 @@ export default [
   {
     ignores: [
       '_site/**',
+      // Bindery owns these files and tests them.
+      '.bindery/**',
       'node_modules/**',
       'source/**',
       'assets/js/mathjax/**',

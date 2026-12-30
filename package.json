@@ -11,14 +11,12 @@
   },
   "scripts": {
     "build": "eleventy",
-    "postbuild": "node scripts/build-index.js",
     "test": "node --test 'test/**/*.test.js'",
     "lint": "eslint .",
     "serve": "eleventy --serve --port=4000",
     "verify": "node scripts/verify-build.js",
     "clean": "rm -rf _site",
     "update:vendor": "npm run update:mathjax && npm run update:minisearch",
-    "book:release": "npm run book:check",
     "book:assets": "npm run update:vendor --if-present",
     "book:build": "npm run book:assets && npm run build",
     "book:check": "npm run book:audit && npm run book:build && npm run book:verify",
@@ -27,23 +25,23 @@
     "update:minisearch": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js minisearch",
     "book:serve": "npm run book:assets && npm run serve",
     "book:audit": "node .bindery/check.mjs",
-    "book:clean": "node .bindery/clean.mjs"
+    "book:clean": "node .bindery/clean.mjs",
+    "postbuild": "node node_modules/@quadriviumpress/eleventy-tools/search.js",
+    "book:release": "npm run book:check"
   },
   "license": "CC-BY-NC-SA-4.0",
   "devDependencies": {
     "@11ty/eleventy": "4.0.0-alpha.13",
     "@eslint/js": "^10.0.1",
-    "chalk": "^6.0.1",
-    "cheerio": "^1.2.0",
-    "eslint": "^10.17.0",
-    "glob": "^15.0.9",
-    "globals": "^17.15.1",
-    "mathjax": "^4.1.3",
-    "minisearch": "^7.2.0",
     "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
     "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz",
+    "cheerio": "^1.2.0",
     "domhandler": "^5.0.3",
-    "domutils": "4.1.2"
+    "domutils": "4.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mathjax": "^4.1.3",
+    "minisearch": "^7.2.0"
   },
   "overrides": {
     "cheerio": {

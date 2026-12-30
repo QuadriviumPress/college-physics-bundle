@@ -13,17 +13,17 @@ import MiniSearch from 'minisearch';
 const DOCS = [
   {
     id: 1,
-    title: '1.1 Physics: An Introduction',
-    content: 'Science seeks to discover and describe the underlying order and simplicity in nature.',
-    url: '/college-physics-bundle/college-physics-2e/1-1-physics-an-introduction/',
-    preview: 'Science seeks to discover…',
+    title: '1.1 The Science of Astronomy',
+    content: 'Astronomy is defined as the study of the objects that lie beyond our planet Earth.',
+    url: '/book/volume-1/1-1-the-science-of-astronomy/',
+    preview: 'Astronomy is defined as the study…',
   },
   {
     id: 2,
     title: 'Preface',
-    content: 'Welcome to College Physics 2e, an OpenStax resource.',
-    url: '/college-physics-bundle/college-physics-2e/preface/',
-    preview: 'Welcome to College Physics 2e…',
+    content: 'Welcome to Astronomy 2e, an OpenStax resource.',
+    url: '/book/volume-1/preface/',
+    preview: 'Welcome to Astronomy 2e…',
   },
 ];
 
@@ -63,16 +63,18 @@ test('every document is recoverable from storedFields alone', () => {
 
 test('results round-trip through loadJS with title/url/preview attached', () => {
   const miniSearch = loadIndex(buildIndex());
-  const results = miniSearch.search('physics', { boost: { title: 2 }, fuzzy: 0.2, prefix: true });
+  const results = miniSearch.search('astronomy', { boost: { title: 2 }, fuzzy: 0.2, prefix: true });
 
   assert.ok(results.length > 0, 'expected at least one hit');
   const [top] = results;
-  assert.equal(top.title, '1.1 Physics: An Introduction');
-  assert.equal(top.url, '/college-physics-bundle/college-physics-2e/1-1-physics-an-introduction/');
-  assert.match(top.preview, /Science seeks to discover/);
+  assert.equal(top.title, '1.1 The Science of Astronomy');
+  assert.equal(top.url, '/book/volume-1/1-1-the-science-of-astronomy/');
+  assert.match(top.preview, /Astronomy is defined as the study/);
 });
 
 test('index URLs use the directory form the ToC links to', () => {
+  // The viewer keys prev/next, ToC highlighting and visited-tracking off exact
+  // hrefs, so an index.html suffix would silently break all three.
   for (const doc of Object.values(buildIndex().index.storedFields)) {
     assert.doesNotMatch(doc.url, /index\.html$/);
     assert.match(doc.url, /\/$/);

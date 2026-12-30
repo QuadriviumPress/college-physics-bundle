@@ -710,7 +710,7 @@ html.dark-mode body .book .book-summary ul.summary li a:active {
 }
 
 /* ================================================================
-   University Physics (CNXML build) additions.
+   CNXML additions.
    The build generates real chapter-scoped numbers (Figure 1.5,
    Equation 2.10...), so the CSS-counter auto-numbering above is
    disabled here in favor of explicit spans.

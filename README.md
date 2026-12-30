@@ -3,7 +3,7 @@
 [![Deploy Eleventy site to Pages](https://github.com/QuadriviumPress/college-physics-bundle/actions/workflows/deploy.yml/badge.svg)](https://github.com/QuadriviumPress/college-physics-bundle/actions/workflows/deploy.yml)
 [![CI](https://github.com/QuadriviumPress/college-physics-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadriviumPress/college-physics-bundle/actions/workflows/ci.yml)
 
-**Read online: <https://QuadriviumPress.github.io/college-physics-bundle/>**
+**Read online: <https://quadriviumpress.com/college-physics-bundle/>**
 
 This repository wraps the OpenStax
 [osbooks-college-physics-bundle](https://github.com/openstax/osbooks-college-physics-bundle)

@@ -13,4 +13,4 @@ Use Node 26 and npm 11. Run these commands from the book root.
 - `npm run book:release` prepares the final Pages artifact in `_site`.
 
 Run `npm exec -- eleventy-tools --help` to list shared commands.
-Keep the package archives and lockfile together until the npm release is available.
+Commit exact npm pins and lockfile together.

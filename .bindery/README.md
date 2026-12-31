@@ -12,5 +12,5 @@ Use Node 26 and npm 11. Run these commands from the book root.
 - `npm run book:check` prepares assets, builds HTML and search, and verifies the site.
 - `npm run book:release` prepares the final Pages artifact in `_site`.
 
-Keep the package archives and lockfile together. They allow installation
-without a Bindery checkout. Review changes to local renderers separately.
+Run `npm exec -- eleventy-tools --help` to list shared commands.
+Keep the package archives and lockfile together until the npm release is available.

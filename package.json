@@ -41,7 +41,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "mathjax": "^4.1.3",
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.3.0"
   },
   "overrides": {
     "cheerio": {
